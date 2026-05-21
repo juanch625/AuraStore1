@@ -2,7 +2,7 @@ package com.example.aurastore
 
 object ConfiguracionBD {
     const val BD_NOMBRE = "AuraStore.db"
-    const val BD_VERSION = 1
+    const val BD_VERSION = 4
 
     object TablaAromas {
         const val TABLA_NOMBRE = "aromas"

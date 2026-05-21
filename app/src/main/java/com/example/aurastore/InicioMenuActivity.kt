@@ -27,7 +27,7 @@ class InicioMenuActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // El botón "Secreto" de Términos y Condiciones
+        // Botón Secreto de Términos y Condiciones
         btnAdmin.setOnClickListener {
             val tiempoActual = System.currentTimeMillis()
 

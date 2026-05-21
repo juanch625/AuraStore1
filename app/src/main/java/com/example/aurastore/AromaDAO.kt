@@ -67,8 +67,9 @@ class AromaDAO(context: Context) {
     // Función para descontar stock al vender
     fun venderAroma(id: Int, stockActual: Int) {
         val db = helper.writableDatabase
-        val values = ContentValues().apply {
-            put("stock", if (stockActual > 0) stockActual - 1 else 0)
+        val nuevoStock = stockActual - 1
+        val values = android.content.ContentValues().apply {
+            put("stock", if (nuevoStock > 0) nuevoStock else 0)
         }
         db.update("aromas", values, "id=?", arrayOf(id.toString()))
     }

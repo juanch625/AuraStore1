@@ -1,6 +1,7 @@
 package com.example.aurastore
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
@@ -9,6 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import java.net.URLEncoder
 
 class FinalizarVentaActivity : AppCompatActivity() {
 
@@ -24,7 +26,6 @@ class FinalizarVentaActivity : AppCompatActivity() {
         val btnPagar = findViewById<Button>(R.id.btnConfirmarPago)
         val btnVaciar = findViewById<Button>(R.id.btnVaciarCarrito)
 
-        // 1. Configurar Adaptador con acción de eliminar individualmente
         adaptador = CarritoAdapter(CarritoManager.productosSeleccionados) { posicion ->
             CarritoManager.productosSeleccionados.removeAt(posicion)
             actualizarInterfaz()
@@ -34,7 +35,6 @@ class FinalizarVentaActivity : AppCompatActivity() {
         rvCarrito.layoutManager = LinearLayoutManager(this)
         rvCarrito.adapter = adaptador
 
-        // 2. Acción de Vaciar Carrito Completo
         btnVaciar.setOnClickListener {
             if (CarritoManager.productosSeleccionados.isNotEmpty()) {
                 AlertDialog.Builder(this)
@@ -49,7 +49,6 @@ class FinalizarVentaActivity : AppCompatActivity() {
             }
         }
 
-        // 3. Confirmar Venta
         btnPagar.setOnClickListener {
             if (CarritoManager.productosSeleccionados.isNotEmpty()) {
                 procesarVenta()
@@ -62,14 +61,9 @@ class FinalizarVentaActivity : AppCompatActivity() {
     }
 
     private fun actualizarInterfaz() {
-        // Esto refresca la lista visualmente
         adaptador.notifyDataSetChanged()
-
-        // Esto vuelve a sumar los precios y actualiza el TextView del total
         val total = CarritoManager.calcularTotal()
         tvTotal.text = "$$total"
-
-        // Opcional: Si el carrito queda vacío, mostrar un aviso
         if (CarritoManager.productosSeleccionados.isEmpty()) {
             Toast.makeText(this, "El carrito está vacío", Toast.LENGTH_SHORT).show()
         }
@@ -77,33 +71,43 @@ class FinalizarVentaActivity : AppCompatActivity() {
 
     private fun procesarVenta() {
         val dao = AromaDAO(this)
-        val resumen = StringBuilder("--- TICKET DE VENTA AURA STORE ---\n\n")
+        val total = CarritoManager.calcularTotal()
+        val mensajeWA = StringBuilder("*--- NUEVO PEDIDO AURA STORE ---*\n\n")
 
-        // Agrupamos para mostrar cantidades en el ticket final
         val agrupados = CarritoManager.productosSeleccionados.groupBy { it.id }
 
         agrupados.forEach { (_, lista) ->
             val p = lista[0]
             val subtotal = p.precio * lista.size
-            resumen.append("${lista.size}x ${p.nombre} - $${subtotal}\n")
+            mensajeWA.append("✅ *${lista.size}x* ${p.nombre} - $${subtotal}\n")
 
-            // Descontamos del stock real en la BD una vez por cada unidad
             for (i in 1..lista.size) {
-                if (p.id != null) dao.venderAroma(p.id, p.stock)
+                dao.venderAroma(p.id, p.stock)
             }
         }
 
-        resumen.append("\nTOTAL FINAL: $${CarritoManager.calcularTotal()}\n")
-        resumen.append("¡Gracias por preferir Aura Store!")
+        mensajeWA.append("\n💰 *TOTAL A PAGAR: $$total*")
+        mensajeWA.append("\n\n_Por favor, confírmeme la disponibilidad para proceder con el pago._")
 
-        // Compartir Ticket
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, resumen.toString())
+        val numeroTelefono = "573000000000" // 👈 Pon tu número real aquí
+
+        try {
+            val url = "https://api.whatsapp.com/send?phone=$numeroTelefono&text=" +
+                    URLEncoder.encode(mensajeWA.toString(), "UTF-8")
+            val intentWA = Intent(Intent.ACTION_VIEW)
+            intentWA.data = Uri.parse(url)
+
+            CarritoManager.limpiar()
+            startActivity(intentWA)
+            finish()
+        } catch (e: Exception) {
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, mensajeWA.toString())
+            }
+            startActivity(Intent.createChooser(shareIntent, "Enviar pedido por:"))
+            CarritoManager.limpiar()
+            finish()
         }
-
-        CarritoManager.limpiar()
-        startActivity(Intent.createChooser(intent, "Enviar ticket por:"))
-        finish()
     }
-}
+} // <--- Esta llave es la que cierra la clase. ¡Es fundamental!

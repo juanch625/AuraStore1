@@ -2,75 +2,86 @@ package com.example.aurastore
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
+
+    private var imagenSeleccionadaUri: String? = null
+    private lateinit var ivPreview: ImageView
+
+    // Lanzador para abrir la galería
+    private val galleryLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let {
+            imagenSeleccionadaUri = it.toString()
+            ivPreview.visibility = View.VISIBLE // Ahora se hace visible al elegir la foto
+            ivPreview.setImageURI(it)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Referencias a los campos existentes
+        // Vinculamos con los IDs de tu XML
+        ivPreview = findViewById(R.id.ivPreview)
+        val btnFoto = findViewById<Button>(R.id.btnSeleccionarImagen)
+        val btnGuardar = findViewById<Button>(R.id.btnGuardarAroma)
+        val btnInventario = findViewById<Button>(R.id.btnVerInventario)
+
         val etNombre = findViewById<EditText>(R.id.etNombreAroma)
         val etMarca = findViewById<EditText>(R.id.etMarcaAroma)
         val etPrecio = findViewById<EditText>(R.id.etPrecioAroma)
-        val etDescripcion = findViewById<EditText>(R.id.etDescripcionAroma)
         val etStock = findViewById<EditText>(R.id.etStockAroma)
+        val etDesc = findViewById<EditText>(R.id.etDescripcionAroma)
+        val etCat = findViewById<EditText>(R.id.etCategoriaAroma)
 
-        // REFERENCIA AL NUEVO CAMPO (Asegúrate de tener este ID en tu XML)
-        val etCategoria = findViewById<EditText>(R.id.etCategoriaAroma)
+        val dao = AromaDAO(this)
 
-        val btnGuardar = findViewById<Button>(R.id.btnGuardarAroma)
-        val btnVerInventario = findViewById<Button>(R.id.btnVerInventario)
-
-        val aromaDAO = AromaDAO(this)
+        btnFoto.setOnClickListener {
+            galleryLauncher.launch("image/*") // Abre la galería
+        }
 
         btnGuardar.setOnClickListener {
-            val nombre = etNombre.text.toString().trim()
-            val marca = etMarca.text.toString().trim()
-            val precioStr = etPrecio.text.toString()
-            val desc = etDescripcion.text.toString().trim()
-            val stockStr = etStock.text.toString()
-            val categoria = etCategoria.text.toString().trim() // Capturamos la categoría
+            // Capturar datos
+            val nombre = etNombre.text.toString()
+            val marca = etMarca.text.toString()
+            val precio = etPrecio.text.toString().toDoubleOrNull() ?: 0.0
+            val stock = etStock.text.toString().toIntOrNull() ?: 0
+            val descripcion = etDesc.text.toString()
+            val categoria = etCat.text.toString()
 
-            // Validamos que el nombre, precio y categoría no estén vacíos
-            if (nombre.isNotEmpty() && precioStr.isNotEmpty() && categoria.isNotEmpty()) {
-                val precio = precioStr.toDouble()
-                val stock = if (stockStr.isNotEmpty()) stockStr.toInt() else 0
-
-                val nuevoAroma = Aroma(
+            if (nombre.isNotEmpty() && marca.isNotEmpty()) {
+                val nuevo = Aroma(
                     nombre = nombre,
                     marca = marca,
                     precio = precio,
-                    descripcion = desc,
+                    descripcion = descripcion,
                     stock = stock,
-                    categoria = categoria // Pasamos la categoría al objeto
+                    categoria = categoria,
+                    imagenUri = imagenSeleccionadaUri // <--- Aquí guardamos la ruta de la foto
                 )
 
-                val id = aromaDAO.insertar(nuevoAroma)
-
-                if (id > 0) {
-                    Toast.makeText(this, "Registrado en $categoria", Toast.LENGTH_SHORT).show()
-
-                    // Limpiar todos los campos
+                if (dao.insertar(nuevo) > 0) {
+                    Toast.makeText(this, "Aroma guardado con éxito", Toast.LENGTH_SHORT).show()
+                    // Limpiar campos
                     etNombre.text.clear()
-                    etMarca.text.clear()
-                    etPrecio.text.clear()
-                    etDescripcion.text.clear()
-                    etStock.text.clear()
-                    etCategoria.text.clear()
+                    ivPreview.visibility = View.GONE
+                    imagenSeleccionadaUri = null
                 }
             } else {
-                Toast.makeText(this, "Nombre, Precio y Categoría son obligatorios", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Completa nombre y marca", Toast.LENGTH_SHORT).show()
             }
         }
 
-        btnVerInventario.setOnClickListener {
+        btnInventario.setOnClickListener {
             val intent = Intent(this, InventarioActivity::class.java)
-            intent.putExtra("ROL", "ADMIN") // Siempre pasamos el ROL para mantener la seguridad
+            intent.putExtra("ROL", "ADMIN") // Para que el Admin pueda editar/borrar
             startActivity(intent)
         }
     }
