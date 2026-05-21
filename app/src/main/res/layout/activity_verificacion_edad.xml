@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FDF7F2"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="30dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AuraStore"
+            android:textColor="#4A3728"
+            android:textSize="45sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="50dp"
+            android:text="Fragancias Selectas"
+            android:textColor="#8D6E63"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="¿Eres mayor de edad para ingresar a AuraStore?"
+            android:textSize="20sp"
+            android:textAlignment="center"
+            android:layout_marginBottom="30dp"
+            android:textColor="#4A3728"/>
+
+        <Button
+            android:id="@+id/btnSiEdad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sí, soy mayor"
+            android:backgroundTint="#4A3728"
+            android:layout_marginBottom="10dp"/>
+
+        <Button
+            android:id="@+id/btnNoEdad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No soy mayor"
+            android:backgroundTint="#8D6E63"/>
+
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
