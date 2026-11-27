@@ -4,7 +4,7 @@ Aplicación móvil nativa desarrollada en **Android Studio** con persistencia lo
 
 ---
 
-## 📊 Balance de Gestión en JIRA
+##  Balance de Gestión en JIRA
 
 * **Duración:** 10 semanas (5 Sprints — 05 Oct al 11 Dic 2026)
 * **Alcance Total:** 4 Épicas · 20 Historias de Usuario · 66 Story Points (SP)
@@ -19,7 +19,7 @@ Aplicación móvil nativa desarrollada en **Android Studio** con persistencia lo
 
 ---
 
-## 🧪 Estrategia y Ejecución de Pruebas
+##  Estrategia y Ejecución de Pruebas
 
 El aseguramiento de calidad de **AuraStore** se divide en tres niveles verificables:
 
@@ -47,7 +47,7 @@ El aseguramiento de calidad de **AuraStore** se divide en tres niveles verificab
 
 ---
 
-## 🚀 Requisitos y Ejecución Local
+## Requisitos y Ejecución Local
 
 1. Clonar el repositorio:
    ```bash
